@@ -30,9 +30,9 @@ open http://localhost:3000
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | admin@scoc.dev | admin123 |
-| Planner | planner@scoc.dev | planner123 |
-| Viewer | viewer@scoc.dev | viewer123 |
+| Admin | admin@scm.com | admin123 |
+| Planner | planner@scm.com | planner123 |
+| Viewer | viewer@scm.com | viewer123 |
 
 ## Local Development
 

@@ -10,6 +10,8 @@ jobs:
   ml-tests:
     name: ML Package Tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -20,23 +22,24 @@ jobs:
 
       - name: Install ML dependencies
         run: |
-          pip install numpy scipy
+          pip install numpy scipy pytest
 
       - name: Run ML tests
         run: |
-          cd packages/ml
-          python -m pytest tests/ -v
+          python -m pytest packages/ml/tests/ -v
 
   api-tests:
     name: API Tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     services:
       postgres:
         image: postgres:15-alpine
         env:
-          POSTGRES_USER: scoc
-          POSTGRES_PASSWORD: scoc_secret
-          POSTGRES_DB: scoc_db
+          POSTGRES_USER: scm
+          POSTGRES_PASSWORD: scm
+          POSTGRES_DB: scmdb
         ports:
           - 5432:5432
         options: >-
@@ -66,7 +69,7 @@ jobs:
 
       - name: Run Alembic migrations
         env:
-          DATABASE_URL: postgresql://scoc:scoc_secret@localhost:5432/scoc_db
+          DATABASE_URL: postgresql://scm:scm@localhost:5432/scmdb
           SECRET_KEY: ci-secret-key-not-for-production
           CELERY_BROKER_URL: redis://localhost:6379/0
           CELERY_RESULT_BACKEND: redis://localhost:6379/0
@@ -76,11 +79,11 @@ jobs:
 
       - name: Run API tests
         env:
-          DATABASE_URL: postgresql://scoc:scoc_secret@localhost:5432/scoc_db
+          DATABASE_URL: postgresql://scm:scm@localhost:5432/scmdb
           SECRET_KEY: ci-secret-key-not-for-production
           CELERY_BROKER_URL: redis://localhost:6379/0
           CELERY_RESULT_BACKEND: redis://localhost:6379/0
-          PYTHONPATH: /home/runner/work/Supply-Chain-Optimization-Center-/Supply-Chain-Optimization-Center-
+          PYTHONPATH: ${{ github.workspace }}
         run: |
           cd apps/api
           python -m pytest tests/ -v
@@ -88,6 +91,8 @@ jobs:
   web-build:
     name: Web Build & Lint
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 

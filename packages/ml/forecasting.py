@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Dict, Any
 
 import numpy as np
@@ -116,7 +116,7 @@ def forecast_item(
         metrics = _compute_metrics(test, [sma] * len(test))
         forecast_values = [round(max(0.0, sma), 2)] * horizon_days
 
-    base_date = datetime.utcnow()
+    base_date = datetime.now(timezone.utc)
     forecast_data = [
         {
             "date": (base_date + timedelta(days=i + 1)).strftime("%Y-%m-%d"),
